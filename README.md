@@ -13,6 +13,7 @@ A 3D-printed, 12-servo direct-drive quadruped robot (**R4**) with an upper carry
 | 12-joint calibration & NVS profile | All 12 joints commissioned and saved on ESP32 ([calibration readback](docs/r4_servo_calibration.json)) | Uses CAD joint frames and 6 V MG996R torque–speed model |
 | Four-beat crawl | Working | Working (0.321 m in 8 s trial) |
 | Diagonal trot | Working | Working (0.986 m in 8 s trial) |
+| IMU body levelling (`level`) | Working (vertical roll/pitch levelling and ±15° yaw stabilization) | Host closed-loop check; tilted-floor test added to `verify_r4.py` |
 | Front-left paw wave | Working | Working |
 | Standing jump | Implemented in firmware; attempted on hardware, not yet successful | Studied in simulation during development (study scripts not included here) |
 | Stair climb, descent & self-righting | Simulation only | Working ([simulation guide](simulation/README.md)) |
@@ -42,7 +43,8 @@ A 3D-printed, 12-servo direct-drive quadruped robot (**R4**) with an upper carry
 - **Hold L2**: deadman walk enable (both sticks must be centred before L2 is pressed).
 - **Left stick**: walk forward/backward, strafe left/right, or blend diagonally.
 - **Right stick (horizontal)**: turn on the spot or steer while walking.
-- **Tap Circle**: switch between crawl (default) and diagonal trot.
+- **Tap Circle**: cycle between `crawl` (default), `trot` and `level` (IMU body levelling).
+- **In `level` mode**: operates hands-free without holding L2; push **Left stick up/down** to adjust and hold the target chassis height.
 - **Tap X** (with L2 held): settle, brace on three feet, and wave the front-left paw twice.
 - **Hold Square** (with L2 held): crouch and trigger one standing jump (release before push-off to cancel).
 

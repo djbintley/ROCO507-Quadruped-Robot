@@ -11,7 +11,7 @@
 | PCA9685 timing | Measured internal oscillator 27,750,400 Hz, prescale 135 (~49.82 Hz); 351 counts (~1,720 µs) centre; 198–499 count bench range |
 | Actuators | 12 × MG996R servos (yaw, hip pitch, and direct-drive knee per leg) |
 | Power | Separate servo supply and ESP32 logic supply with a common ground (do not power servos from the ESP32 board) |
-| IMU | MPU6050 at I²C address 0x68 (shared GPIO 21/22 bus), mounted flat in body-frame alignment (+X forward, +Y left, +Z up); bench-verified with servo power off, not yet integrated into R4 firmware (see [MPU6050 Visualizer](../tools/MPU6050_Visualizer/README.md)) |
+| IMU | MPU6050 at I²C address 0x68 (shared GPIO 21/22 bus), mounted flat in body-frame alignment (+X forward, +Y left, +Z up); used by `level` mode in R4 firmware (see [MPU6050 Visualizer](../tools/MPU6050_Visualizer/README.md) for standalone bench checks) |
 
 All twelve joints on the assembled robot have been commissioned and saved to ESP32 NVS; the measured channel map, zero counts, and endpoints are recorded in [r4_servo_calibration.json](r4_servo_calibration.json).
 

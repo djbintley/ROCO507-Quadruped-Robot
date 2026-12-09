@@ -18,7 +18,8 @@ class PadInput {
   Stick stick_{};
   bool seen_ = false, ready_ = false, enabled_ = false;
   bool l2_ = false, cross_ = false, circle_ = false;
-  bool pendingWave_ = false, pendingToggle_ = false, interrupted_ = false;
+  bool pendingWave_ = false, interrupted_ = false;
+  uint8_t pendingToggle_ = 0;
   bool square_ = false, squareReleased_ = false, jumpPressed_ = false;
 };
 }  // namespace r4

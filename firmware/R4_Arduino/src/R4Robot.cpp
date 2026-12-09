@@ -12,7 +12,11 @@ ControllerPtr candidates[BP32_MAX_CONTROLLERS]{};
 bool connectionChanged = false;
 const char* const Legs[] = {"FL","FR","RL","RR"};
 const char* const Axes[] = {"YAW","PITCH","KNEE"};
-const char* gaitName(Gait gait) { return gait == Gait::Trot ? "trot" : "crawl"; }
+const char* gaitName(Gait gait) {
+  if (gait == Gait::Trot) return "trot";
+  if (gait == Gait::Level) return "level";
+  return "crawl";
+}
 
 void connected(ControllerPtr pad) {
   int index = pad->index();
@@ -38,7 +42,7 @@ void show(int id, const Joint& j) {
                 Legs[id/3],Axes[id%3],j.channel,j.lowDeg,j.lowTicks,j.zeroTicks,j.highDeg,j.highTicks);
 }
 void help() {
-  Serial.println("STATUS | SHOW | OFF | DRIVE | EDIT | SELECT FL YAW 0 | JOG +/-1..5");
+  Serial.println("STATUS | SHOW | OFF | DRIVE | IMUZERO | EDIT | SELECT FL YAW 0 | JOG +/-1..5");
   Serial.println("MARK ZERO | MARK LOW <negative deg> | MARK HIGH <positive deg> | STORE | SAVE | CANCEL");
 }
 }  // namespace
@@ -53,6 +57,7 @@ void Robot::halt() {
 }
 bool Robot::checkWorkspace() {
   jumpReady_ = false;
+  levelReady_ = false;
   if (!validProfile(profile_)) return false;
   auto fits = [this](const Pose& pose) {
     for (int i = 0; i < JointCount; ++i) {
@@ -83,6 +88,11 @@ bool Robot::checkWorkspace() {
   uint16_t ticks[16];
   jumpReady_ = makeFrame(profile_,jumpPose(JumpCrouch),ticks) && makeFrame(profile_,jumpPose(JumpExtension),ticks);
   if (!jumpReady_) Serial.println("Jump unavailable: the saved profile does not cover its full crouch and extension.");
+  levelReady_ = makeFrame(profile_,levelPose(LevelLiftMin,-LevelMaxYawRad),ticks) &&
+                makeFrame(profile_,levelPose(LevelLiftMin,LevelMaxYawRad),ticks) &&
+                makeFrame(profile_,levelPose(LevelLiftMax,-LevelMaxYawRad),ticks) &&
+                makeFrame(profile_,levelPose(LevelLiftMax,LevelMaxYawRad),ticks);
+  if (!levelReady_) Serial.println("Level unavailable: the saved profile does not cover its full height stroke.");
   return true;
 }
 void Robot::begin() {
@@ -90,6 +100,7 @@ void Robot::begin() {
   BP32.enableVirtualDevice(false);
   busReady_ = pca_.begin();
   if (!busReady_) busFault();
+  else if (!imu_.begin()) Serial.println("MPU6050 not found; Level mode inhibited.");
   usable_ = loadProfile(profile_) && checkWorkspace();
   drive_ = busReady_ && usable_;
   Serial.println(drive_ ? "R4 ready. Support at CAD zero for first enable." :
@@ -110,9 +121,13 @@ void Robot::command(char* text) {
   if (is("HELP",1)) { help(); return; }
   if (is("STATUS",1)) {
     Stick s = pad_.stick();
-    Serial.printf("PCA=%s profile=%s drive=%d edit=%d fresh=%d L2=%d X=%d Circle=%d Square=%d forward=%.2f left=%.2f turn=%.2f stage=%d gait=%s selected=%s jump=%s\n",
+    const ImuState& imu = imu_.state();
+    const char* imuStatus = !imu.ready ? "off" : (imu.valid ? "ok" : "stale");
+    constexpr float RadToDeg = 180.0f / 3.14159265359f;
+    Serial.printf("PCA=%s profile=%s drive=%d edit=%d fresh=%d L2=%d X=%d Circle=%d Square=%d forward=%.2f left=%.2f turn=%.2f stage=%d gait=%s selected=%s jump=%s imu=%s roll=%.1f pitch=%.1f level=%s height=%.0f\n",
       busReady_?"ok":"fault",usable_?"ready":"inhibited",drive_,edit_,pad_.fresh(millis()),pad_.l2(),pad_.cross(),pad_.circle(),pad_.square(),
-      s.forward,s.left,s.turn,int(motion_.stage()),gaitName(motion_.gait()),gaitName(motion_.selected()),jumpReady_?"ready":"inhibited");
+      s.forward,s.left,s.turn,int(motion_.stage()),gaitName(motion_.gait()),gaitName(motion_.selected()),jumpReady_?"ready":"inhibited",
+      imuStatus,imu.rollRad*RadToDeg,imu.pitchRad*RadToDeg,(levelReady_ && imu.ready)?"ready":"inhibited",motion_.effectiveHeightMm());
     return;
   }
   if (is("SHOW",1)) {
@@ -130,6 +145,11 @@ void Robot::command(char* text) {
     if (edit_ || !usable_) { Serial.println("Finish calibration before DRIVE."); return; }
     if (!drive_) { motion_ = Motion{}; pad_.reset(); drive_ = true; }
     Serial.println("Drive enabled. Support at CAD zero before first L2.");
+    return;
+  }
+  if (is("IMUZERO",1)) {
+    if (edit_ || !imu_.ready()) { Serial.println("IMU not ready (or editing)."); return; }
+    Serial.println(imu_.calibrateBias() ? "IMU gyro bias calibrated." : "IMU calibration failed; keep robot still.");
     return;
   }
   if (is("EDIT",1)) {
@@ -208,11 +228,21 @@ void Robot::update() {
   if (updated && active && active->isConnected() && active->hasData() && active->isGamepad())
     pad_.report(now,active->axisX(),active->axisY(),active->axisRX(),active->l2(),active->a(),active->b(),active->x());
   serial();
-  if (now-lastTick_ < TickMs) return;
+  uint32_t sinceTick = now - lastTick_;
+  if (busReady_ && !edit_ && imu_.ready() && !midImuPolled_ &&
+      sinceTick >= static_cast<uint32_t>(ImuTickMs) && sinceTick < static_cast<uint32_t>(TickMs)) {
+    imu_.poll(now, true);
+    midImuPolled_ = true;
+  }
+  if (sinceTick < static_cast<uint32_t>(TickMs)) return;
   lastTick_ = now;
+  midImuPolled_ = false;
+  if (busReady_ && !edit_ && imu_.ready()) imu_.poll(now, true);
   Command cmd = pad_.take(now);
   if (!jumpReady_) cmd.jumpPressed = false;
-  if (!drive_ || !motion_.tick(cmd,now)) return;
+  ImuState imu = imu_.state();
+  if (!levelReady_) imu.ready = false;
+  if (!drive_ || !motion_.tick(cmd,now,imu)) return;
   uint16_t ticks[16];
   if (!makeFrame(profile_,motion_.target(),ticks)) {
     // Preserve the last complete pose while the operator supports the chassis.

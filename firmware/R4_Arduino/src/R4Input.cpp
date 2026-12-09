@@ -27,7 +27,7 @@ void PadInput::report(uint32_t now, int rawX, int rawY, int rawRX, bool l2, bool
     ready_ = false;
   }
   if (enabled_ && cross && !cross_) pendingWave_ = true;
-  if (!firstReport && circle && !circle_) pendingToggle_ = !pendingToggle_;
+  if (!firstReport && circle && !circle_) ++pendingToggle_;
   if (square_ && !square) squareReleased_ = true;  // Remember releases between control ticks.
   if (!square || !enabled_) jumpPressed_ = false;
   else if (l2_ && !square_ && !firstReport) jumpPressed_ = true;
@@ -40,7 +40,7 @@ Command PadInput::take(uint32_t now) {
   bool jumpHeld = drive && square_ && !squareReleased_ && now-last_ < 100;
   Command out{stick_, drive, pendingWave_ && !interrupted_, pendingToggle_, jumpPressed_ && jumpHeld, jumpHeld};
   squareReleased_ = jumpPressed_ = false;
-  pendingToggle_ = false;
+  pendingToggle_ = 0;
   if (!interrupted_) pendingWave_ = false;
   interrupted_ = false;
   return out;
