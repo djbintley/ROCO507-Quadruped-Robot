@@ -367,9 +367,9 @@
     byId("zeroButton").addEventListener("click", resetPosition);
 
     function project(point, width, height, scale) {
-      // Isometric view: +X points up-right, +Y down-right, +Z up.
+      // Right-handed isometric view: +X points up-right, +Y up-left, +Z up.
       return [width * 0.50 + (point[0] - point[1]) * 0.7071 * scale,
-              height * 0.58 + (point[0] + point[1]) * 0.3536 * scale - point[2] * 0.8660 * scale];
+              height * 0.58 - (point[0] + point[1]) * 0.3536 * scale - point[2] * 0.8660 * scale];
     }
 
     function drawLine(a, b, color, width = 1, alpha = 1) {
