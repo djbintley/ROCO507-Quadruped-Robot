@@ -1,0 +1,436 @@
+{
+  "step_rise_mm": 170,
+  "step_going_mm": 280,
+  "model_mass_kg": 1.98474,
+  "mujoco_version": "3.17.0",
+  "sample_period_s": 0.02,
+  "joint_frames": {
+    "passed": true,
+    "largest_FK_error_mm": 0.0
+  },
+  "trials": [
+    {
+      "name": "Power on",
+      "passed": true,
+      "start_m": [
+        -1.15,
+        -0.0,
+        0.059
+      ],
+      "end_m": [
+        -1.15,
+        0.0,
+        0.299
+      ],
+      "initial_tilt_deg": 0.0,
+      "end_tilt_deg": 0.0,
+      "peak_tilt_deg": 0.0,
+      "final_stable_four_foot_seconds": 4.36,
+      "peak_motor_torque_Nm": 1.0787,
+      "motor_outputs_enabled_at_end": true,
+      "status": "on sequence ended"
+    },
+    {
+      "name": "Power off",
+      "passed": true,
+      "start_m": [
+        -1.15,
+        0.0,
+        0.299
+      ],
+      "end_m": [
+        -1.15,
+        -0.0,
+        0.059
+      ],
+      "initial_tilt_deg": 0.0,
+      "end_tilt_deg": 0.0,
+      "peak_tilt_deg": 0.0,
+      "final_stable_four_foot_seconds": 2.24,
+      "peak_motor_torque_Nm": 0.8379,
+      "motor_outputs_enabled_at_end": false,
+      "status": "off sequence ended"
+    },
+    {
+      "name": "Hello",
+      "passed": true,
+      "start_m": [
+        -1.15,
+        0.0,
+        0.299
+      ],
+      "end_m": [
+        -1.1498,
+        0.0002,
+        0.299
+      ],
+      "initial_tilt_deg": 0.0,
+      "end_tilt_deg": 0.0,
+      "peak_tilt_deg": 0.44,
+      "final_stable_four_foot_seconds": 2.46,
+      "peak_motor_torque_Nm": 0.3739,
+      "motor_outputs_enabled_at_end": true,
+      "status": "hello sequence ended",
+      "three_support_wave_clearance_mm": 69.2,
+      "lifted_yaw_sweep_deg": 45.9
+    },
+    {
+      "name": "Crawl",
+      "passed": true,
+      "start_m": [
+        -1.15,
+        0.0,
+        0.299
+      ],
+      "end_m": [
+        -0.824,
+        -0.0043,
+        0.299
+      ],
+      "initial_tilt_deg": 0.0,
+      "end_tilt_deg": 0.0,
+      "peak_tilt_deg": 2.02,
+      "final_stable_four_foot_seconds": 1.7,
+      "peak_motor_torque_Nm": 0.6851,
+      "motor_outputs_enabled_at_end": true,
+      "status": "stand",
+      "eight_second_displacement_m": [
+        0.3214,
+        -0.0028,
+        -0.0003
+      ]
+    },
+    {
+      "name": "Trot",
+      "passed": true,
+      "start_m": [
+        -1.15,
+        0.0,
+        0.299
+      ],
+      "end_m": [
+        -0.1365,
+        -0.0929,
+        0.299
+      ],
+      "initial_tilt_deg": 0.0,
+      "end_tilt_deg": 0.0,
+      "peak_tilt_deg": 5.28,
+      "final_stable_four_foot_seconds": 1.7,
+      "peak_motor_torque_Nm": 1.0787,
+      "motor_outputs_enabled_at_end": true,
+      "status": "stand",
+      "eight_second_displacement_m": [
+        0.9864,
+        -0.0828,
+        -0.0013
+      ]
+    },
+    {
+      "name": "FL knee outward",
+      "passed": true,
+      "start_m": [
+        -0.0219,
+        -0.0217,
+        0.2207
+      ],
+      "end_m": [
+        -0.0599,
+        -0.0598,
+        0.299
+      ],
+      "initial_tilt_deg": 23.31,
+      "end_tilt_deg": 0.0,
+      "peak_tilt_deg": 27.29,
+      "final_stable_four_foot_seconds": 2.84,
+      "peak_motor_torque_Nm": 1.0787,
+      "motor_outputs_enabled_at_end": true,
+      "status": "knee sequence ended",
+      "initial_knee_deg": -84.9,
+      "selected_knee_bearing_weight": true
+    },
+    {
+      "name": "FL knee inward",
+      "passed": true,
+      "start_m": [
+        0.0405,
+        0.0406,
+        0.171
+      ],
+      "end_m": [
+        -0.1602,
+        -0.1612,
+        0.299
+      ],
+      "initial_tilt_deg": 46.83,
+      "end_tilt_deg": 0.0,
+      "peak_tilt_deg": 47.84,
+      "final_stable_four_foot_seconds": 1.2,
+      "peak_motor_torque_Nm": 1.0787,
+      "motor_outputs_enabled_at_end": true,
+      "status": "knee sequence ended",
+      "initial_knee_deg": 85.0,
+      "selected_knee_bearing_weight": true
+    },
+    {
+      "name": "FR knee outward",
+      "passed": true,
+      "start_m": [
+        -0.0217,
+        0.0219,
+        0.2207
+      ],
+      "end_m": [
+        -0.0598,
+        0.0599,
+        0.299
+      ],
+      "initial_tilt_deg": 23.31,
+      "end_tilt_deg": 0.0,
+      "peak_tilt_deg": 27.29,
+      "final_stable_four_foot_seconds": 2.84,
+      "peak_motor_torque_Nm": 1.0787,
+      "motor_outputs_enabled_at_end": true,
+      "status": "knee sequence ended",
+      "initial_knee_deg": -84.9,
+      "selected_knee_bearing_weight": true
+    },
+    {
+      "name": "FR knee inward",
+      "passed": true,
+      "start_m": [
+        0.0406,
+        -0.0405,
+        0.171
+      ],
+      "end_m": [
+        -0.1615,
+        0.16,
+        0.299
+      ],
+      "initial_tilt_deg": 46.83,
+      "end_tilt_deg": 0.0,
+      "peak_tilt_deg": 47.84,
+      "final_stable_four_foot_seconds": 1.22,
+      "peak_motor_torque_Nm": 1.0787,
+      "motor_outputs_enabled_at_end": true,
+      "status": "knee sequence ended",
+      "initial_knee_deg": 85.0,
+      "selected_knee_bearing_weight": true
+    },
+    {
+      "name": "RL knee outward",
+      "passed": true,
+      "start_m": [
+        0.0217,
+        -0.0219,
+        0.2207
+      ],
+      "end_m": [
+        0.0598,
+        -0.0599,
+        0.299
+      ],
+      "initial_tilt_deg": 23.31,
+      "end_tilt_deg": 0.0,
+      "peak_tilt_deg": 27.29,
+      "final_stable_four_foot_seconds": 2.84,
+      "peak_motor_torque_Nm": 1.0787,
+      "motor_outputs_enabled_at_end": true,
+      "status": "knee sequence ended",
+      "initial_knee_deg": -84.9,
+      "selected_knee_bearing_weight": true
+    },
+    {
+      "name": "RL knee inward",
+      "passed": true,
+      "start_m": [
+        -0.0406,
+        0.0405,
+        0.171
+      ],
+      "end_m": [
+        0.1618,
+        -0.1602,
+        0.299
+      ],
+      "initial_tilt_deg": 46.83,
+      "end_tilt_deg": 0.0,
+      "peak_tilt_deg": 47.84,
+      "final_stable_four_foot_seconds": 1.2,
+      "peak_motor_torque_Nm": 1.0787,
+      "motor_outputs_enabled_at_end": true,
+      "status": "knee sequence ended",
+      "initial_knee_deg": 85.0,
+      "selected_knee_bearing_weight": true
+    },
+    {
+      "name": "RR knee outward",
+      "passed": true,
+      "start_m": [
+        0.0219,
+        0.0217,
+        0.2207
+      ],
+      "end_m": [
+        0.0599,
+        0.0598,
+        0.299
+      ],
+      "initial_tilt_deg": 23.31,
+      "end_tilt_deg": 0.0,
+      "peak_tilt_deg": 27.29,
+      "final_stable_four_foot_seconds": 2.84,
+      "peak_motor_torque_Nm": 1.0787,
+      "motor_outputs_enabled_at_end": true,
+      "status": "knee sequence ended",
+      "initial_knee_deg": -84.9,
+      "selected_knee_bearing_weight": true
+    },
+    {
+      "name": "RR knee inward",
+      "passed": true,
+      "start_m": [
+        -0.0405,
+        -0.0406,
+        0.171
+      ],
+      "end_m": [
+        0.1605,
+        0.1615,
+        0.299
+      ],
+      "initial_tilt_deg": 46.83,
+      "end_tilt_deg": 0.0,
+      "peak_tilt_deg": 47.84,
+      "final_stable_four_foot_seconds": 1.24,
+      "peak_motor_torque_Nm": 1.0787,
+      "motor_outputs_enabled_at_end": true,
+      "status": "knee sequence ended",
+      "initial_knee_deg": 85.0,
+      "selected_knee_bearing_weight": true
+    },
+    {
+      "name": "Roll upright",
+      "passed": true,
+      "start_m": [
+        0.0,
+        -0.0,
+        0.0394
+      ],
+      "end_m": [
+        0.0889,
+        0.4493,
+        0.299
+      ],
+      "initial_tilt_deg": 180.0,
+      "end_tilt_deg": 0.0,
+      "peak_tilt_deg": 180.0,
+      "final_stable_four_foot_seconds": 2.76,
+      "peak_motor_torque_Nm": 1.0787,
+      "motor_outputs_enabled_at_end": true,
+      "status": "roll sequence ended"
+    },
+    {
+      "name": "Climb three steps",
+      "passed": true,
+      "start_m": [
+        0.53,
+        0.0,
+        0.299
+      ],
+      "end_m": [
+        1.5581,
+        0.0296,
+        0.8094
+      ],
+      "initial_tilt_deg": 0.0,
+      "end_tilt_deg": 0.0,
+      "peak_tilt_deg": 60.23,
+      "final_stable_four_foot_seconds": 5.76,
+      "peak_motor_torque_Nm": 1.0787,
+      "motor_outputs_enabled_at_end": true,
+      "status": "ascent landing sequence ended",
+      "horizontal_treads_contacted": {
+        "FL": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "FR": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "RL": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "RR": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "final_landing": true,
+      "all_four_feet_visited_every_level": true,
+      "max_abs_chassis_y_m": 0.268,
+      "max_tread_penetration_mm": 2.46
+    },
+    {
+      "name": "Descend three steps",
+      "passed": true,
+      "start_m": [
+        1.62,
+        0.0,
+        0.8088
+      ],
+      "end_m": [
+        0.4188,
+        -0.0303,
+        0.299
+      ],
+      "initial_tilt_deg": 0.0,
+      "end_tilt_deg": 0.0,
+      "peak_tilt_deg": 42.55,
+      "final_stable_four_foot_seconds": 27.62,
+      "peak_motor_torque_Nm": 1.0787,
+      "motor_outputs_enabled_at_end": true,
+      "status": "descent landing sequence ended",
+      "horizontal_treads_contacted": {
+        "FL": [
+          3,
+          2,
+          1,
+          0
+        ],
+        "FR": [
+          3,
+          2,
+          1,
+          0
+        ],
+        "RL": [
+          3,
+          2,
+          1,
+          0
+        ],
+        "RR": [
+          3,
+          2,
+          1,
+          0
+        ]
+      },
+      "final_landing": true,
+      "all_four_feet_visited_every_level": true,
+      "max_abs_chassis_y_m": 0.094
+    }
+  ]
+}

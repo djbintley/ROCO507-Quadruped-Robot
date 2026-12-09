@@ -1,0 +1,68 @@
+{
+  "servo": {
+    "voltage": 6.0,
+    "stall_torque_nm": 1.0787315,
+    "no_load_speed_rad_s": 6.981317,
+    "physical_range_deg": [-90, 90],
+    "position_gain_nm_rad": 18.0,
+    "extra_damping_nm_s_rad": 0.03,
+    "response_time_s": 0.004,
+    "deadband_us": 1.0,
+    "pulse_endpoints_us_assumed": [500, 2500],
+    "joint_armature_kg_m2_estimated": 0.00008,
+    "joint_friction_nm_estimated": 0.008,
+    "stall_current_a": 1.4,
+    "idle_current_a": 0.01,
+    "no_load_current_a": 0.17
+  },
+  "control": {
+    "period_s": 0.01,
+    "compute_delay_s_estimated": 0.0003,
+    "jitter_s_estimated": 0.0001,
+    "i2c_hz": 400000,
+    "i2c_overhead_s_estimated": 0.00002,
+    "pca_write_mode": "burst",
+    "pwm_hz": 50.0,
+    "pca_oscillator_hz": 25000000,
+    "seed": 6050
+  },
+  "imu": {
+    "sample_hz": 100,
+    "dlpf_cfg": 3,
+    "accel_bandwidth_hz": 44,
+    "gyro_bandwidth_hz": 42,
+    "accel_group_delay_s": 0.0049,
+    "gyro_group_delay_s": 0.0048,
+    "accel_counts_per_g": 4096,
+    "gyro_counts_per_deg_s": 65.5,
+    "accel_noise_density_g_sqrt_hz": 0.0004,
+    "gyro_noise_density_deg_s_sqrt_hz": 0.005,
+    "accel_bias_g_assumed": [0.002, -0.001, 0.003],
+    "gyro_bias_deg_s_assumed": [0.08, -0.06, 0.12],
+    "mount_position_m_assumed": [0, 0, 0.015],
+    "mount_quaternion_wxyz_assumed": [1, 0, 0, 0]
+  },
+  "robot": {
+    "physics_timestep_s": 0.001,
+    "foot_friction_estimated": [0.7, 0.01, 0.001],
+    "additional_payload_kg": 0.0,
+    "payload_position_m_assumed": [0, 0, 0.02],
+    "payload_box_halfsize_m_assumed": [0.04, 0.03, 0.015]
+  },
+  "levelling": {
+    "proportional_gain": 0.15,
+    "integral_gain_per_s": 0.05,
+    "integral_deadband_deg": 0.573,
+    "integral_slope_limit": 0.4,
+    "height_correction_limit_m": 0.012
+  },
+  "gait": {
+    "nominal_leg_height_m": 0.277,
+    "outreach_m": 0.012,
+    "stride_m": 0.04,
+    "step_height_m": 0.023,
+    "crawl_period_s": 2.4,
+    "trot_period_s": 1.1,
+    "support_shift_m": 0.012
+  }
+}

@@ -1,0 +1,292 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mujoco model="R4 scripted test drive">
+  <compiler angle="degree" meshdir="assets" inertiafromgeom="true" inertiagrouprange="2 2" />
+  <option timestep="0.002" integrator="implicitfast" gravity="0 0 -9.81" iterations="60" />
+  <visual>
+    <headlight ambient=".5 .5 .5" diffuse=".65 .65 .65" />
+    <map znear=".02" />
+    <global offwidth="1000" offheight="720" />
+  </visual>
+  <asset>
+    <texture name="sky" type="skybox" builtin="gradient" rgb1=".10 .16 .20" rgb2=".35 .45 .51" width="128" height="768" />
+    <texture name="tiles" type="2d" builtin="checker" rgb1=".22 .26 .28" rgb2=".30 .35 .37" width="256" height="256" />
+    <material name="floor" texture="tiles" texrepeat="8 8" texuniform="true" />
+    <mesh name="Bearing" file="Bearing.stl" scale=".001 .001 .001" inertia="exact" />
+    <mesh name="CentreScrew" file="CentreScrew.stl" scale=".001 .001 .001" inertia="exact" />
+    <mesh name="Chassis" file="Chassis.stl" scale=".001 .001 .001" inertia="exact" />
+    <mesh name="Hip" file="Hip.stl" scale=".001 .001 .001" inertia="exact" />
+    <mesh name="Horn" file="Horn.stl" scale=".001 .001 .001" inertia="exact" />
+    <mesh name="HornBolt" file="HornBolt.stl" scale=".001 .001 .001" inertia="exact" />
+    <mesh name="Lower" file="Lower.stl" scale=".001 .001 .001" inertia="exact" />
+    <mesh name="MountBolt" file="MountBolt.stl" scale=".001 .001 .001" inertia="exact" />
+    <mesh name="Servo" file="Servo.stl" scale=".001 .001 .001" inertia="exact" />
+    <mesh name="Upper" file="Upper.stl" scale=".001 .001 .001" inertia="exact" />
+  </asset>
+  <worldbody>
+    <light pos="0 -1 2.5" dir="0 .3 -1" />
+    <geom name="floor" type="plane" size="5 5 .05" material="floor" friction=".8 .007 .001" />
+    <geom name="tread1" type="box" pos="0.94 0 0.085" size="0.14 0.6 0.085" rgba=".33 .48 .59 1" />
+    <geom name="tread2" type="box" pos="1.22 0 0.17" size="0.14 0.6 0.17" rgba=".43 .59 .67 1" />
+    <geom name="tread3" type="box" pos="1.985 0 0.255" size="0.625 0.6 0.255" rgba=".33 .48 .59 1" />
+    <body name="tray" pos="0 0 .30">
+      <freejoint name="floating_base" />
+      <site name="front_direction" type="box" pos=".098 0 .015" size=".003 .022 .001" rgba=".15 .65 1 1" group="2" />
+      <geom name="tray_visual" type="mesh" mesh="Chassis" mass="0.3223544988" contype="0" conaffinity="0" group="2" rgba=".78 .65 .30 1" pos="0 0 0" quat="0.9238795325 0 0 0.3826834324" />
+      <body name="FL_Hip" pos="0.07230616275 0.07230616275 0" quat="0.9238795325 0 0 0.3826834324">
+        <joint name="FL_Hip" type="hinge" axis="0 0 1" range="-80 80" armature=".00008" damping=".012" frictionloss=".008" />
+        <geom name="FL_Hip_visual" type="mesh" mesh="Hip" mass="0.04616296583999999" contype="0" conaffinity="0" group="2" rgba=".35 .46 .47 1" />
+        <geom name="FL_yaw_bearing_visual" type="mesh" mesh="Bearing" mass="0.012" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="0 0 -0.02324" quat="0.7071067812 0 0 -0.7071067812" />
+        <geom name="FL_yaw_horn_visual" type="mesh" mesh="Horn" mass="0.0022" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="0 0 0.03448" quat="0 1 0 0" />
+        <geom name="FL_yaw_bolt1_visual" type="mesh" mesh="HornBolt" mass="0.00125" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="0.0119 0 0.03948" quat="-0.5 -0.5 0.5 0.5" />
+        <geom name="FL_yaw_bolt2_visual" type="mesh" mesh="HornBolt" mass="0.00125" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="0.02 0 0.03948" quat="-0.5 -0.5 0.5 0.5" />
+        <geom name="FL_yaw_centre_visual" type="mesh" mesh="CentreScrew" mass="0.0003" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="0 0 0.03448" quat="-0.5 -0.5 0.5 0.5" />
+        <body name="FL_Upper" pos="0.065 0 -0.042" quat="1 0 0 0">
+          <joint name="FL_Upper" type="hinge" axis="0 1 0" range="-90 90" armature=".00008" damping=".012" frictionloss=".008" />
+          <geom name="FL_Upper_visual" type="mesh" mesh="Upper" mass="0.06911772815999999" contype="0" conaffinity="0" group="2" rgba=".68 .74 .70 1" />
+          <geom name="FL_pitch_bearing_visual" type="mesh" mesh="Bearing" mass="0.012" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="0 -0.02324 0" quat="0.7071067812 -0.7071067812 0 0" />
+          <geom name="FL_pitch_horn_visual" type="mesh" mesh="Horn" mass="0.0022" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="0 0.03448 0" quat="-0.5 -0.5 -0.5 0.5" />
+          <geom name="FL_pitch_bolt1_visual" type="mesh" mesh="HornBolt" mass="0.00125" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="0 0.03948 -0.0119" quat="1 0 0 0" />
+          <geom name="FL_pitch_bolt2_visual" type="mesh" mesh="HornBolt" mass="0.00125" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="0 0.03948 -0.02" quat="1 0 0 0" />
+          <geom name="FL_pitch_centre_visual" type="mesh" mesh="CentreScrew" mass="0.0003" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="0 0.03448 0" quat="1 0 0 0" />
+          <body name="FL_Lower" pos="0 0 -0.13" quat="1 0 0 0">
+            <joint name="FL_Lower" type="hinge" axis="0 1 0" range="-90 90" armature=".00008" damping=".012" frictionloss=".008" />
+            <geom name="FL_Lower_visual" type="mesh" mesh="Lower" mass="0.07681524896" contype="0" conaffinity="0" group="2" rgba=".45 .55 .52 1" />
+            <geom name="FL_knee_bearing_visual" type="mesh" mesh="Bearing" mass="0.012" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="0 -0.02324 0" quat="0.7071067812 -0.7071067812 0 0" />
+            <geom name="FL_knee_horn_visual" type="mesh" mesh="Horn" mass="0.0022" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="0 0.03448 0" quat="-0.5 -0.5 -0.5 0.5" />
+            <geom name="FL_knee_bolt1_visual" type="mesh" mesh="HornBolt" mass="0.00125" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="0 0.03948 -0.0119" quat="1 0 0 0" />
+            <geom name="FL_knee_bolt2_visual" type="mesh" mesh="HornBolt" mass="0.00125" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="0 0.03948 -0.02" quat="1 0 0 0" />
+            <geom name="FL_knee_centre_visual" type="mesh" mesh="CentreScrew" mass="0.0003" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="0 0.03448 0" quat="1 0 0 0" />
+            <geom type="box" name="FL_lower_horn" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" contype="2" conaffinity="28" pos="0 0.036 -0.008" size="0.014 0.0037 0.021" />
+            <geom type="capsule" name="FL_lower_horn_arm" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" contype="2" conaffinity="28" fromto="0 0.036 -0.025 0 0.0198 -0.064" size=".009" />
+            <geom type="box" name="FL_lower_race" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" contype="2" conaffinity="28" pos="0 -0.022 -0.008" size="0.014 0.0063 0.021" />
+            <geom type="capsule" name="FL_lower_race_arm" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" contype="2" conaffinity="28" fromto="0 -0.022 -0.025 0 -0.0121 -0.064" size=".009" />
+            <geom type="capsule" name="FL_lower_spine" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" contype="2" conaffinity="28" fromto="0 .004 -.060 0 .002 -.113" size=".014" />
+            <geom type="sphere" name="FL_sole_envelope" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" contype="2" conaffinity="28" pos="0 0 -.13" size=".0183" />
+            <geom type="capsule" name="FL_knee_cap" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" fromto="0 -.023 0 0 .034 0" size=".012" />
+            <geom type="capsule" name="FL_shin" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" fromto="0 .003 -.034 0 0 -.114" size=".009" />
+            <geom type="sphere" name="FL_foot" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" pos="0 0 -.13" size=".0183" />
+            <site name="FL_sole" pos="0 0 -.13" size=".002" group="4" />
+          </body>
+          <geom name="FL_knee_servo_visual" type="mesh" mesh="Servo" mass="0.055" contype="0" conaffinity="0" group="2" rgba=".15 .17 .18 1" pos="0 -0.01262 -0.14064" quat="0.5 -0.5 0.5 0.5" />
+          <geom name="FL_knee_mount1_visual" type="mesh" mesh="MountBolt" mass="0.00125" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="-0.004925 0.01721 -0.116253" quat="1 0 0 0" />
+          <geom name="FL_knee_mount2_visual" type="mesh" mesh="MountBolt" mass="0.00125" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="0.004925 0.01721 -0.165028" quat="1 0 0 0" />
+          <geom type="box" name="FL_upper_horn" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" contype="2" conaffinity="28" pos="0 0.036 -0.008" size="0.014 0.0037 0.021" />
+          <geom type="capsule" name="FL_upper_horn_arm" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" contype="2" conaffinity="28" fromto="0 0.036 -0.025 0 0.0198 -0.064" size=".009" />
+          <geom type="box" name="FL_upper_race" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" contype="2" conaffinity="28" pos="0 -0.022 -0.008" size="0.014 0.0063 0.021" />
+          <geom type="capsule" name="FL_upper_race_arm" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" contype="2" conaffinity="28" fromto="0 -0.022 -0.025 0 -0.0121 -0.064" size=".009" />
+          <geom type="capsule" name="FL_upper_spine" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" contype="2" conaffinity="28" fromto="0 .004 -.060 0 .002 -.113" size=".014" />
+          <geom type="box" name="FL_knee_servo" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" contype="2" conaffinity="28" pos="0 0 -.145" size=".013 .019 .025" />
+          <geom type="capsule" name="FL_upper_beam" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" fromto="0 .003 -.036 0 0 -.113" size=".011" />
+          <geom type="box" name="FL_knee_housing" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" pos="0 -.001 -.140" size=".012 .016 .028" />
+        </body>
+        <geom name="FL_pitch_servo_visual" type="mesh" mesh="Servo" mass="0.055" contype="0" conaffinity="0" group="2" rgba=".15 .17 .18 1" pos="0.065 -0.01262 -0.03136" quat="-0.5 0.5 0.5 0.5" />
+        <geom name="FL_pitch_mount1_visual" type="mesh" mesh="MountBolt" mass="0.00125" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="0.069925 0.01721 -0.055747" quat="6.123233996e-17 0 1 0" />
+        <geom name="FL_pitch_mount2_visual" type="mesh" mesh="MountBolt" mass="0.00125" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="0.060075 0.01721 -0.006972" quat="6.123233996e-17 0 1 0" />
+        <geom type="box" name="FL_spline_back" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" contype="2" conaffinity="28" pos=".064 -.001 -.033" size=".013 .019 .025" />
+        <geom type="capsule" name="FL_pitch_axial" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" contype="2" conaffinity="28" fromto=".065 -.024 -.042 .065 .037 -.042" size=".012" />
+        <geom type="cylinder" name="FL_yaw_cap" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" pos="0 0 .036" size=".012 .0035" />
+        <geom type="capsule" name="FL_hip_bridge" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" fromto=".014 0 .002 .056 0 -.015" size=".009" />
+        <geom type="box" name="FL_pitch_housing" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" pos=".065 -.001 -.032" size=".012 .017 .027" />
+      </body>
+      <geom name="FL_yaw_servo_visual" type="mesh" mesh="Servo" mass="0.055" contype="0" conaffinity="0" group="2" rgba=".15 .17 .18 1" pos="0.0798297789 0.0798297789 -0.01262" quat="0.9238795325 0 0 0.3826834324" />
+      <geom name="FL_yaw_mount1_visual" type="mesh" mesh="MountBolt" mass="0.00125" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="0.05910306493 0.06606806672 0.01721" quat="0.6532814824 0.6532814824 -0.2705980501 -0.2705980501" />
+      <geom name="FL_yaw_mount2_visual" type="mesh" mesh="MountBolt" mass="0.00125" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="0.1005572 0.09359219818 0.01721" quat="0.6532814824 0.6532814824 -0.2705980501 -0.2705980501" />
+      <body name="RL_Hip" pos="-0.07230616275 0.07230616275 0" quat="0.3826834324 0 0 0.9238795325">
+        <joint name="RL_Hip" type="hinge" axis="0 0 1" range="-80 80" armature=".00008" damping=".012" frictionloss=".008" />
+        <geom name="RL_Hip_visual" type="mesh" mesh="Hip" mass="0.04616296583999999" contype="0" conaffinity="0" group="2" rgba=".35 .46 .47 1" />
+        <geom name="RL_yaw_bearing_visual" type="mesh" mesh="Bearing" mass="0.012" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="0 0 -0.02324" quat="0.7071067812 0 0 -0.7071067812" />
+        <geom name="RL_yaw_horn_visual" type="mesh" mesh="Horn" mass="0.0022" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="0 0 0.03448" quat="0 1 0 0" />
+        <geom name="RL_yaw_bolt1_visual" type="mesh" mesh="HornBolt" mass="0.00125" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="0.0119 0 0.03948" quat="-0.5 -0.5 0.5 0.5" />
+        <geom name="RL_yaw_bolt2_visual" type="mesh" mesh="HornBolt" mass="0.00125" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="0.02 0 0.03948" quat="-0.5 -0.5 0.5 0.5" />
+        <geom name="RL_yaw_centre_visual" type="mesh" mesh="CentreScrew" mass="0.0003" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="0 0 0.03448" quat="-0.5 -0.5 0.5 0.5" />
+        <body name="RL_Upper" pos="0.065 0 -0.042" quat="1 0 0 0">
+          <joint name="RL_Upper" type="hinge" axis="0 1 0" range="-90 90" armature=".00008" damping=".012" frictionloss=".008" />
+          <geom name="RL_Upper_visual" type="mesh" mesh="Upper" mass="0.06911772815999999" contype="0" conaffinity="0" group="2" rgba=".68 .74 .70 1" />
+          <geom name="RL_pitch_bearing_visual" type="mesh" mesh="Bearing" mass="0.012" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="0 -0.02324 0" quat="0.7071067812 -0.7071067812 0 0" />
+          <geom name="RL_pitch_horn_visual" type="mesh" mesh="Horn" mass="0.0022" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="0 0.03448 0" quat="-0.5 -0.5 -0.5 0.5" />
+          <geom name="RL_pitch_bolt1_visual" type="mesh" mesh="HornBolt" mass="0.00125" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="0 0.03948 -0.0119" quat="1 0 0 0" />
+          <geom name="RL_pitch_bolt2_visual" type="mesh" mesh="HornBolt" mass="0.00125" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="0 0.03948 -0.02" quat="1 0 0 0" />
+          <geom name="RL_pitch_centre_visual" type="mesh" mesh="CentreScrew" mass="0.0003" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="0 0.03448 0" quat="1 0 0 0" />
+          <body name="RL_Lower" pos="0 0 -0.13" quat="1 0 0 0">
+            <joint name="RL_Lower" type="hinge" axis="0 1 0" range="-90 90" armature=".00008" damping=".012" frictionloss=".008" />
+            <geom name="RL_Lower_visual" type="mesh" mesh="Lower" mass="0.07681524896" contype="0" conaffinity="0" group="2" rgba=".45 .55 .52 1" />
+            <geom name="RL_knee_bearing_visual" type="mesh" mesh="Bearing" mass="0.012" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="0 -0.02324 0" quat="0.7071067812 -0.7071067812 0 0" />
+            <geom name="RL_knee_horn_visual" type="mesh" mesh="Horn" mass="0.0022" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="0 0.03448 0" quat="-0.5 -0.5 -0.5 0.5" />
+            <geom name="RL_knee_bolt1_visual" type="mesh" mesh="HornBolt" mass="0.00125" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="0 0.03948 -0.0119" quat="1 0 0 0" />
+            <geom name="RL_knee_bolt2_visual" type="mesh" mesh="HornBolt" mass="0.00125" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="0 0.03948 -0.02" quat="1 0 0 0" />
+            <geom name="RL_knee_centre_visual" type="mesh" mesh="CentreScrew" mass="0.0003" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="0 0.03448 0" quat="1 0 0 0" />
+            <geom type="box" name="RL_lower_horn" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" contype="8" conaffinity="22" pos="0 0.036 -0.008" size="0.014 0.0037 0.021" />
+            <geom type="capsule" name="RL_lower_horn_arm" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" contype="8" conaffinity="22" fromto="0 0.036 -0.025 0 0.0198 -0.064" size=".009" />
+            <geom type="box" name="RL_lower_race" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" contype="8" conaffinity="22" pos="0 -0.022 -0.008" size="0.014 0.0063 0.021" />
+            <geom type="capsule" name="RL_lower_race_arm" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" contype="8" conaffinity="22" fromto="0 -0.022 -0.025 0 -0.0121 -0.064" size=".009" />
+            <geom type="capsule" name="RL_lower_spine" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" contype="8" conaffinity="22" fromto="0 .004 -.060 0 .002 -.113" size=".014" />
+            <geom type="sphere" name="RL_sole_envelope" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" contype="8" conaffinity="22" pos="0 0 -.13" size=".0183" />
+            <geom type="capsule" name="RL_knee_cap" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" fromto="0 -.023 0 0 .034 0" size=".012" />
+            <geom type="capsule" name="RL_shin" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" fromto="0 .003 -.034 0 0 -.114" size=".009" />
+            <geom type="sphere" name="RL_foot" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" pos="0 0 -.13" size=".0183" />
+            <site name="RL_sole" pos="0 0 -.13" size=".002" group="4" />
+          </body>
+          <geom name="RL_knee_servo_visual" type="mesh" mesh="Servo" mass="0.055" contype="0" conaffinity="0" group="2" rgba=".15 .17 .18 1" pos="0 -0.01262 -0.14064" quat="0.5 -0.5 0.5 0.5" />
+          <geom name="RL_knee_mount1_visual" type="mesh" mesh="MountBolt" mass="0.00125" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="-0.004925 0.01721 -0.116253" quat="1 0 0 0" />
+          <geom name="RL_knee_mount2_visual" type="mesh" mesh="MountBolt" mass="0.00125" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="0.004925 0.01721 -0.165028" quat="1 0 0 0" />
+          <geom type="box" name="RL_upper_horn" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" contype="8" conaffinity="22" pos="0 0.036 -0.008" size="0.014 0.0037 0.021" />
+          <geom type="capsule" name="RL_upper_horn_arm" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" contype="8" conaffinity="22" fromto="0 0.036 -0.025 0 0.0198 -0.064" size=".009" />
+          <geom type="box" name="RL_upper_race" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" contype="8" conaffinity="22" pos="0 -0.022 -0.008" size="0.014 0.0063 0.021" />
+          <geom type="capsule" name="RL_upper_race_arm" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" contype="8" conaffinity="22" fromto="0 -0.022 -0.025 0 -0.0121 -0.064" size=".009" />
+          <geom type="capsule" name="RL_upper_spine" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" contype="8" conaffinity="22" fromto="0 .004 -.060 0 .002 -.113" size=".014" />
+          <geom type="box" name="RL_knee_servo" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" contype="8" conaffinity="22" pos="0 0 -.145" size=".013 .019 .025" />
+          <geom type="capsule" name="RL_upper_beam" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" fromto="0 .003 -.036 0 0 -.113" size=".011" />
+          <geom type="box" name="RL_knee_housing" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" pos="0 -.001 -.140" size=".012 .016 .028" />
+        </body>
+        <geom name="RL_pitch_servo_visual" type="mesh" mesh="Servo" mass="0.055" contype="0" conaffinity="0" group="2" rgba=".15 .17 .18 1" pos="0.065 -0.01262 -0.03136" quat="-0.5 0.5 0.5 0.5" />
+        <geom name="RL_pitch_mount1_visual" type="mesh" mesh="MountBolt" mass="0.00125" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="0.069925 0.01721 -0.055747" quat="6.123233996e-17 0 1 0" />
+        <geom name="RL_pitch_mount2_visual" type="mesh" mesh="MountBolt" mass="0.00125" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="0.060075 0.01721 -0.006972" quat="6.123233996e-17 0 1 0" />
+        <geom type="box" name="RL_spline_back" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" contype="8" conaffinity="22" pos=".064 -.001 -.033" size=".013 .019 .025" />
+        <geom type="capsule" name="RL_pitch_axial" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" contype="8" conaffinity="22" fromto=".065 -.024 -.042 .065 .037 -.042" size=".012" />
+        <geom type="cylinder" name="RL_yaw_cap" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" pos="0 0 .036" size=".012 .0035" />
+        <geom type="capsule" name="RL_hip_bridge" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" fromto=".014 0 .002 .056 0 -.015" size=".009" />
+        <geom type="box" name="RL_pitch_housing" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" pos=".065 -.001 -.032" size=".012 .017 .027" />
+      </body>
+      <geom name="RL_yaw_servo_visual" type="mesh" mesh="Servo" mass="0.055" contype="0" conaffinity="0" group="2" rgba=".15 .17 .18 1" pos="-0.0798297789 0.0798297789 -0.01262" quat="0.3826834324 0 0 0.9238795325" />
+      <geom name="RL_yaw_mount1_visual" type="mesh" mesh="MountBolt" mass="0.00125" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="-0.06606806672 0.05910306493 0.01721" quat="0.6532814824 0.6532814824 0.2705980501 0.2705980501" />
+      <geom name="RL_yaw_mount2_visual" type="mesh" mesh="MountBolt" mass="0.00125" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="-0.09359219818 0.1005572 0.01721" quat="0.6532814824 0.6532814824 0.2705980501 0.2705980501" />
+      <body name="RR_Hip" pos="-0.07230616275 -0.07230616275 0" quat="-0.3826834324 0 0 0.9238795325">
+        <joint name="RR_Hip" type="hinge" axis="0 0 1" range="-80 80" armature=".00008" damping=".012" frictionloss=".008" />
+        <geom name="RR_Hip_visual" type="mesh" mesh="Hip" mass="0.04616296583999999" contype="0" conaffinity="0" group="2" rgba=".35 .46 .47 1" />
+        <geom name="RR_yaw_bearing_visual" type="mesh" mesh="Bearing" mass="0.012" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="0 0 -0.02324" quat="0.7071067812 0 0 -0.7071067812" />
+        <geom name="RR_yaw_horn_visual" type="mesh" mesh="Horn" mass="0.0022" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="0 0 0.03448" quat="0 1 0 0" />
+        <geom name="RR_yaw_bolt1_visual" type="mesh" mesh="HornBolt" mass="0.00125" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="0.0119 0 0.03948" quat="-0.5 -0.5 0.5 0.5" />
+        <geom name="RR_yaw_bolt2_visual" type="mesh" mesh="HornBolt" mass="0.00125" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="0.02 0 0.03948" quat="-0.5 -0.5 0.5 0.5" />
+        <geom name="RR_yaw_centre_visual" type="mesh" mesh="CentreScrew" mass="0.0003" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="0 0 0.03448" quat="-0.5 -0.5 0.5 0.5" />
+        <body name="RR_Upper" pos="0.065 0 -0.042" quat="1 0 0 0">
+          <joint name="RR_Upper" type="hinge" axis="0 1 0" range="-90 90" armature=".00008" damping=".012" frictionloss=".008" />
+          <geom name="RR_Upper_visual" type="mesh" mesh="Upper" mass="0.06911772815999999" contype="0" conaffinity="0" group="2" rgba=".68 .74 .70 1" />
+          <geom name="RR_pitch_bearing_visual" type="mesh" mesh="Bearing" mass="0.012" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="0 -0.02324 0" quat="0.7071067812 -0.7071067812 0 0" />
+          <geom name="RR_pitch_horn_visual" type="mesh" mesh="Horn" mass="0.0022" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="0 0.03448 0" quat="-0.5 -0.5 -0.5 0.5" />
+          <geom name="RR_pitch_bolt1_visual" type="mesh" mesh="HornBolt" mass="0.00125" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="0 0.03948 -0.0119" quat="1 0 0 0" />
+          <geom name="RR_pitch_bolt2_visual" type="mesh" mesh="HornBolt" mass="0.00125" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="0 0.03948 -0.02" quat="1 0 0 0" />
+          <geom name="RR_pitch_centre_visual" type="mesh" mesh="CentreScrew" mass="0.0003" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="0 0.03448 0" quat="1 0 0 0" />
+          <body name="RR_Lower" pos="0 0 -0.13" quat="1 0 0 0">
+            <joint name="RR_Lower" type="hinge" axis="0 1 0" range="-90 90" armature=".00008" damping=".012" frictionloss=".008" />
+            <geom name="RR_Lower_visual" type="mesh" mesh="Lower" mass="0.07681524896" contype="0" conaffinity="0" group="2" rgba=".45 .55 .52 1" />
+            <geom name="RR_knee_bearing_visual" type="mesh" mesh="Bearing" mass="0.012" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="0 -0.02324 0" quat="0.7071067812 -0.7071067812 0 0" />
+            <geom name="RR_knee_horn_visual" type="mesh" mesh="Horn" mass="0.0022" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="0 0.03448 0" quat="-0.5 -0.5 -0.5 0.5" />
+            <geom name="RR_knee_bolt1_visual" type="mesh" mesh="HornBolt" mass="0.00125" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="0 0.03948 -0.0119" quat="1 0 0 0" />
+            <geom name="RR_knee_bolt2_visual" type="mesh" mesh="HornBolt" mass="0.00125" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="0 0.03948 -0.02" quat="1 0 0 0" />
+            <geom name="RR_knee_centre_visual" type="mesh" mesh="CentreScrew" mass="0.0003" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="0 0.03448 0" quat="1 0 0 0" />
+            <geom type="box" name="RR_lower_horn" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" contype="16" conaffinity="14" pos="0 0.036 -0.008" size="0.014 0.0037 0.021" />
+            <geom type="capsule" name="RR_lower_horn_arm" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" contype="16" conaffinity="14" fromto="0 0.036 -0.025 0 0.0198 -0.064" size=".009" />
+            <geom type="box" name="RR_lower_race" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" contype="16" conaffinity="14" pos="0 -0.022 -0.008" size="0.014 0.0063 0.021" />
+            <geom type="capsule" name="RR_lower_race_arm" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" contype="16" conaffinity="14" fromto="0 -0.022 -0.025 0 -0.0121 -0.064" size=".009" />
+            <geom type="capsule" name="RR_lower_spine" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" contype="16" conaffinity="14" fromto="0 .004 -.060 0 .002 -.113" size=".014" />
+            <geom type="sphere" name="RR_sole_envelope" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" contype="16" conaffinity="14" pos="0 0 -.13" size=".0183" />
+            <geom type="capsule" name="RR_knee_cap" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" fromto="0 -.023 0 0 .034 0" size=".012" />
+            <geom type="capsule" name="RR_shin" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" fromto="0 .003 -.034 0 0 -.114" size=".009" />
+            <geom type="sphere" name="RR_foot" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" pos="0 0 -.13" size=".0183" />
+            <site name="RR_sole" pos="0 0 -.13" size=".002" group="4" />
+          </body>
+          <geom name="RR_knee_servo_visual" type="mesh" mesh="Servo" mass="0.055" contype="0" conaffinity="0" group="2" rgba=".15 .17 .18 1" pos="0 -0.01262 -0.14064" quat="0.5 -0.5 0.5 0.5" />
+          <geom name="RR_knee_mount1_visual" type="mesh" mesh="MountBolt" mass="0.00125" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="-0.004925 0.01721 -0.116253" quat="1 0 0 0" />
+          <geom name="RR_knee_mount2_visual" type="mesh" mesh="MountBolt" mass="0.00125" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="0.004925 0.01721 -0.165028" quat="1 0 0 0" />
+          <geom type="box" name="RR_upper_horn" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" contype="16" conaffinity="14" pos="0 0.036 -0.008" size="0.014 0.0037 0.021" />
+          <geom type="capsule" name="RR_upper_horn_arm" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" contype="16" conaffinity="14" fromto="0 0.036 -0.025 0 0.0198 -0.064" size=".009" />
+          <geom type="box" name="RR_upper_race" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" contype="16" conaffinity="14" pos="0 -0.022 -0.008" size="0.014 0.0063 0.021" />
+          <geom type="capsule" name="RR_upper_race_arm" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" contype="16" conaffinity="14" fromto="0 -0.022 -0.025 0 -0.0121 -0.064" size=".009" />
+          <geom type="capsule" name="RR_upper_spine" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" contype="16" conaffinity="14" fromto="0 .004 -.060 0 .002 -.113" size=".014" />
+          <geom type="box" name="RR_knee_servo" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" contype="16" conaffinity="14" pos="0 0 -.145" size=".013 .019 .025" />
+          <geom type="capsule" name="RR_upper_beam" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" fromto="0 .003 -.036 0 0 -.113" size=".011" />
+          <geom type="box" name="RR_knee_housing" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" pos="0 -.001 -.140" size=".012 .016 .028" />
+        </body>
+        <geom name="RR_pitch_servo_visual" type="mesh" mesh="Servo" mass="0.055" contype="0" conaffinity="0" group="2" rgba=".15 .17 .18 1" pos="0.065 -0.01262 -0.03136" quat="-0.5 0.5 0.5 0.5" />
+        <geom name="RR_pitch_mount1_visual" type="mesh" mesh="MountBolt" mass="0.00125" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="0.069925 0.01721 -0.055747" quat="6.123233996e-17 0 1 0" />
+        <geom name="RR_pitch_mount2_visual" type="mesh" mesh="MountBolt" mass="0.00125" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="0.060075 0.01721 -0.006972" quat="6.123233996e-17 0 1 0" />
+        <geom type="box" name="RR_spline_back" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" contype="16" conaffinity="14" pos=".064 -.001 -.033" size=".013 .019 .025" />
+        <geom type="capsule" name="RR_pitch_axial" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" contype="16" conaffinity="14" fromto=".065 -.024 -.042 .065 .037 -.042" size=".012" />
+        <geom type="cylinder" name="RR_yaw_cap" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" pos="0 0 .036" size=".012 .0035" />
+        <geom type="capsule" name="RR_hip_bridge" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" fromto=".014 0 .002 .056 0 -.015" size=".009" />
+        <geom type="box" name="RR_pitch_housing" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" pos=".065 -.001 -.032" size=".012 .017 .027" />
+      </body>
+      <geom name="RR_yaw_servo_visual" type="mesh" mesh="Servo" mass="0.055" contype="0" conaffinity="0" group="2" rgba=".15 .17 .18 1" pos="-0.0798297789 -0.0798297789 -0.01262" quat="-0.3826834324 0 0 0.9238795325" />
+      <geom name="RR_yaw_mount1_visual" type="mesh" mesh="MountBolt" mass="0.00125" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="-0.05910306493 -0.06606806672 0.01721" quat="0.2705980501 0.2705980501 0.6532814824 0.6532814824" />
+      <geom name="RR_yaw_mount2_visual" type="mesh" mesh="MountBolt" mass="0.00125" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="-0.1005572 -0.09359219818 0.01721" quat="0.2705980501 0.2705980501 0.6532814824 0.6532814824" />
+      <body name="FR_Hip" pos="0.07230616275 -0.07230616275 0" quat="0.9238795325 0 0 -0.3826834324">
+        <joint name="FR_Hip" type="hinge" axis="0 0 1" range="-80 80" armature=".00008" damping=".012" frictionloss=".008" />
+        <geom name="FR_Hip_visual" type="mesh" mesh="Hip" mass="0.04616296583999999" contype="0" conaffinity="0" group="2" rgba=".35 .46 .47 1" />
+        <geom name="FR_yaw_bearing_visual" type="mesh" mesh="Bearing" mass="0.012" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="0 0 -0.02324" quat="0.7071067812 0 0 -0.7071067812" />
+        <geom name="FR_yaw_horn_visual" type="mesh" mesh="Horn" mass="0.0022" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="0 0 0.03448" quat="0 1 0 0" />
+        <geom name="FR_yaw_bolt1_visual" type="mesh" mesh="HornBolt" mass="0.00125" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="0.0119 0 0.03948" quat="-0.5 -0.5 0.5 0.5" />
+        <geom name="FR_yaw_bolt2_visual" type="mesh" mesh="HornBolt" mass="0.00125" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="0.02 0 0.03948" quat="-0.5 -0.5 0.5 0.5" />
+        <geom name="FR_yaw_centre_visual" type="mesh" mesh="CentreScrew" mass="0.0003" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="0 0 0.03448" quat="-0.5 -0.5 0.5 0.5" />
+        <body name="FR_Upper" pos="0.065 0 -0.042" quat="1 0 0 0">
+          <joint name="FR_Upper" type="hinge" axis="0 1 0" range="-90 90" armature=".00008" damping=".012" frictionloss=".008" />
+          <geom name="FR_Upper_visual" type="mesh" mesh="Upper" mass="0.06911772815999999" contype="0" conaffinity="0" group="2" rgba=".68 .74 .70 1" />
+          <geom name="FR_pitch_bearing_visual" type="mesh" mesh="Bearing" mass="0.012" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="0 -0.02324 0" quat="0.7071067812 -0.7071067812 0 0" />
+          <geom name="FR_pitch_horn_visual" type="mesh" mesh="Horn" mass="0.0022" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="0 0.03448 0" quat="-0.5 -0.5 -0.5 0.5" />
+          <geom name="FR_pitch_bolt1_visual" type="mesh" mesh="HornBolt" mass="0.00125" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="0 0.03948 -0.0119" quat="1 0 0 0" />
+          <geom name="FR_pitch_bolt2_visual" type="mesh" mesh="HornBolt" mass="0.00125" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="0 0.03948 -0.02" quat="1 0 0 0" />
+          <geom name="FR_pitch_centre_visual" type="mesh" mesh="CentreScrew" mass="0.0003" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="0 0.03448 0" quat="1 0 0 0" />
+          <body name="FR_Lower" pos="0 0 -0.13" quat="1 0 0 0">
+            <joint name="FR_Lower" type="hinge" axis="0 1 0" range="-90 90" armature=".00008" damping=".012" frictionloss=".008" />
+            <geom name="FR_Lower_visual" type="mesh" mesh="Lower" mass="0.07681524896" contype="0" conaffinity="0" group="2" rgba=".45 .55 .52 1" />
+            <geom name="FR_knee_bearing_visual" type="mesh" mesh="Bearing" mass="0.012" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="0 -0.02324 0" quat="0.7071067812 -0.7071067812 0 0" />
+            <geom name="FR_knee_horn_visual" type="mesh" mesh="Horn" mass="0.0022" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="0 0.03448 0" quat="-0.5 -0.5 -0.5 0.5" />
+            <geom name="FR_knee_bolt1_visual" type="mesh" mesh="HornBolt" mass="0.00125" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="0 0.03948 -0.0119" quat="1 0 0 0" />
+            <geom name="FR_knee_bolt2_visual" type="mesh" mesh="HornBolt" mass="0.00125" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="0 0.03948 -0.02" quat="1 0 0 0" />
+            <geom name="FR_knee_centre_visual" type="mesh" mesh="CentreScrew" mass="0.0003" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="0 0.03448 0" quat="1 0 0 0" />
+            <geom type="box" name="FR_lower_horn" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" contype="4" conaffinity="26" pos="0 0.036 -0.008" size="0.014 0.0037 0.021" />
+            <geom type="capsule" name="FR_lower_horn_arm" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" contype="4" conaffinity="26" fromto="0 0.036 -0.025 0 0.0198 -0.064" size=".009" />
+            <geom type="box" name="FR_lower_race" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" contype="4" conaffinity="26" pos="0 -0.022 -0.008" size="0.014 0.0063 0.021" />
+            <geom type="capsule" name="FR_lower_race_arm" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" contype="4" conaffinity="26" fromto="0 -0.022 -0.025 0 -0.0121 -0.064" size=".009" />
+            <geom type="capsule" name="FR_lower_spine" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" contype="4" conaffinity="26" fromto="0 .004 -.060 0 .002 -.113" size=".014" />
+            <geom type="sphere" name="FR_sole_envelope" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" contype="4" conaffinity="26" pos="0 0 -.13" size=".0183" />
+            <geom type="capsule" name="FR_knee_cap" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" fromto="0 -.023 0 0 .034 0" size=".012" />
+            <geom type="capsule" name="FR_shin" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" fromto="0 .003 -.034 0 0 -.114" size=".009" />
+            <geom type="sphere" name="FR_foot" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" pos="0 0 -.13" size=".0183" />
+            <site name="FR_sole" pos="0 0 -.13" size=".002" group="4" />
+          </body>
+          <geom name="FR_knee_servo_visual" type="mesh" mesh="Servo" mass="0.055" contype="0" conaffinity="0" group="2" rgba=".15 .17 .18 1" pos="0 -0.01262 -0.14064" quat="0.5 -0.5 0.5 0.5" />
+          <geom name="FR_knee_mount1_visual" type="mesh" mesh="MountBolt" mass="0.00125" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="-0.004925 0.01721 -0.116253" quat="1 0 0 0" />
+          <geom name="FR_knee_mount2_visual" type="mesh" mesh="MountBolt" mass="0.00125" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="0.004925 0.01721 -0.165028" quat="1 0 0 0" />
+          <geom type="box" name="FR_upper_horn" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" contype="4" conaffinity="26" pos="0 0.036 -0.008" size="0.014 0.0037 0.021" />
+          <geom type="capsule" name="FR_upper_horn_arm" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" contype="4" conaffinity="26" fromto="0 0.036 -0.025 0 0.0198 -0.064" size=".009" />
+          <geom type="box" name="FR_upper_race" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" contype="4" conaffinity="26" pos="0 -0.022 -0.008" size="0.014 0.0063 0.021" />
+          <geom type="capsule" name="FR_upper_race_arm" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" contype="4" conaffinity="26" fromto="0 -0.022 -0.025 0 -0.0121 -0.064" size=".009" />
+          <geom type="capsule" name="FR_upper_spine" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" contype="4" conaffinity="26" fromto="0 .004 -.060 0 .002 -.113" size=".014" />
+          <geom type="box" name="FR_knee_servo" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" contype="4" conaffinity="26" pos="0 0 -.145" size=".013 .019 .025" />
+          <geom type="capsule" name="FR_upper_beam" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" fromto="0 .003 -.036 0 0 -.113" size=".011" />
+          <geom type="box" name="FR_knee_housing" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" pos="0 -.001 -.140" size=".012 .016 .028" />
+        </body>
+        <geom name="FR_pitch_servo_visual" type="mesh" mesh="Servo" mass="0.055" contype="0" conaffinity="0" group="2" rgba=".15 .17 .18 1" pos="0.065 -0.01262 -0.03136" quat="-0.5 0.5 0.5 0.5" />
+        <geom name="FR_pitch_mount1_visual" type="mesh" mesh="MountBolt" mass="0.00125" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="0.069925 0.01721 -0.055747" quat="6.123233996e-17 0 1 0" />
+        <geom name="FR_pitch_mount2_visual" type="mesh" mesh="MountBolt" mass="0.00125" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="0.060075 0.01721 -0.006972" quat="6.123233996e-17 0 1 0" />
+        <geom type="box" name="FR_spline_back" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" contype="4" conaffinity="26" pos=".064 -.001 -.033" size=".013 .019 .025" />
+        <geom type="capsule" name="FR_pitch_axial" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" contype="4" conaffinity="26" fromto=".065 -.024 -.042 .065 .037 -.042" size=".012" />
+        <geom type="cylinder" name="FR_yaw_cap" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" pos="0 0 .036" size=".012 .0035" />
+        <geom type="capsule" name="FR_hip_bridge" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" fromto=".014 0 .002 .056 0 -.015" size=".009" />
+        <geom type="box" name="FR_pitch_housing" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" pos=".065 -.001 -.032" size=".012 .017 .027" />
+      </body>
+      <geom name="FR_yaw_servo_visual" type="mesh" mesh="Servo" mass="0.055" contype="0" conaffinity="0" group="2" rgba=".15 .17 .18 1" pos="0.0798297789 -0.0798297789 -0.01262" quat="0.9238795325 0 0 -0.3826834324" />
+      <geom name="FR_yaw_mount1_visual" type="mesh" mesh="MountBolt" mass="0.00125" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="0.06606806672 -0.05910306493 0.01721" quat="-0.2705980501 -0.2705980501 0.6532814824 0.6532814824" />
+      <geom name="FR_yaw_mount2_visual" type="mesh" mesh="MountBolt" mass="0.00125" contype="0" conaffinity="0" group="2" rgba=".63 .65 .66 1" pos="0.09359219818 -0.1005572 0.01721" quat="-0.2705980501 -0.2705980501 0.6532814824 0.6532814824" />
+      <geom type="box" name="tray_floor" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" pos="0 0 -.008" size=".094 .094 .0025" />
+      <geom type="box" name="rim_1_0" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" pos="0.098 0 0.0045" size="0.0025 0.099 0.01" />
+      <geom type="box" name="rim_-1_0" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" pos="-0.098 0 0.0045" size="0.0025 0.099 0.01" />
+      <geom type="box" name="rim_0_1" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" pos="0 0.098 0.0045" size="0.099 0.0025 0.01" />
+      <geom type="box" name="rim_0_-1" mass="0" group="3" rgba="1 .4 .12 .35" friction=".7 .007 .001" condim="3" pos="0 -0.098 0.0045" size="0.099 0.0025 0.01" />
+    </body>
+  </worldbody>
+  <actuator>
+    <motor name="FL_Hip_drive" joint="FL_Hip" ctrlrange="-1.0787315 1.0787315" />
+    <motor name="FL_Upper_drive" joint="FL_Upper" ctrlrange="-1.0787315 1.0787315" />
+    <motor name="FL_Lower_drive" joint="FL_Lower" ctrlrange="-1.0787315 1.0787315" />
+    <motor name="RL_Hip_drive" joint="RL_Hip" ctrlrange="-1.0787315 1.0787315" />
+    <motor name="RL_Upper_drive" joint="RL_Upper" ctrlrange="-1.0787315 1.0787315" />
+    <motor name="RL_Lower_drive" joint="RL_Lower" ctrlrange="-1.0787315 1.0787315" />
+    <motor name="RR_Hip_drive" joint="RR_Hip" ctrlrange="-1.0787315 1.0787315" />
+    <motor name="RR_Upper_drive" joint="RR_Upper" ctrlrange="-1.0787315 1.0787315" />
+    <motor name="RR_Lower_drive" joint="RR_Lower" ctrlrange="-1.0787315 1.0787315" />
+    <motor name="FR_Hip_drive" joint="FR_Hip" ctrlrange="-1.0787315 1.0787315" />
+    <motor name="FR_Upper_drive" joint="FR_Upper" ctrlrange="-1.0787315 1.0787315" />
+    <motor name="FR_Lower_drive" joint="FR_Lower" ctrlrange="-1.0787315 1.0787315" />
+  </actuator>
+</mujoco>
