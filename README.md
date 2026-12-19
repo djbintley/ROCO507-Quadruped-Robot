@@ -6,6 +6,10 @@ A 3D-printed, 12-servo direct-drive quadruped robot (**R4**) with an upper carry
 
 *CAD render of the R4 quadruped in the joint-zero assembly pose. See the [R4 field film](media/R4-Field-Film.mp4) (51 MB MP4) for footage of the project.*
 
+[Technical Video](https://youtu.be/mAX5C6jd4pY)
+
+[R4 Says Hi!](https://youtu.be/apeSeQHiwc4)
+
 ## Project status
 
 | Capability | Physical robot | MuJoCo simulation |
