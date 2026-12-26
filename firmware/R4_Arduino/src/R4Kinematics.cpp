@@ -7,9 +7,9 @@ namespace r4 {
 void legTarget(Pose& pose, int leg, float forward, float left, float lift) {
   constexpr float Rad = 3.14159265359f/180.0f;
   constexpr float Link = 0.130f, Offset = 0.065f, Drop = 0.042f;
-  // Precomputed from standing pose (-27 deg hip pitch, +45 deg knee -> +18 deg shin).
-  constexpr float StandRadius = 0.083846556f;
-  constexpr float StandZ = -0.281468195f;
+  // Precomputed from standing pose (-29.5 deg hip pitch, +43 deg knee -> +13.5 deg shin).
+  constexpr float StandRadius = 0.098667166f;
+  constexpr float StandZ = -0.281554330f;
   float x = StandRadius*MountX[leg] + forward, y = StandRadius*MountY[leg] + left;
   float xyNorm = hypotf(x, y);
   float reach = xyNorm - Offset, down = -(StandZ + lift) - Drop;

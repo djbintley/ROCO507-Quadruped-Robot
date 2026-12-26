@@ -15,9 +15,9 @@ A 3D-printed, 12-servo direct-drive quadruped robot (**R4**) with an upper carry
 | Capability | Physical robot | MuJoCo simulation |
 |---|---|---|
 | 12-joint calibration & NVS profile | All 12 joints commissioned and saved on ESP32 ([calibration readback](docs/r4_servo_calibration.json)) | Uses CAD joint frames and 6 V MG996R torque–speed model |
-| Four-beat crawl | Working (updated 110 mm / 40 mm step gait; hardware trial pending) | Working (2.20 s cycle, 110 mm step, 40 mm lift, direction-locked McGhee-Frank order, gyro yaw assist) |
-| Diagonal trot | Working (updated 96 mm / 36 mm lift gait; hardware trial pending) | Working (1.25 s cycle, 96 mm step, 36 mm commanded lift, 78% duty overlap) |
-| Transverse gallop | Implemented in firmware (hardware trial pending) | Working (0.78 s cycle, 94 mm step, 30 mm lift, mirrored forward/reverse, gyro yaw assist) |
+| Four-beat crawl | Working (updated 104 mm / 34 mm step gait; hardware trial pending) | Working (2.50 s cycle, 104 mm step, 34 mm lift, direction-locked McGhee-Frank order, gyro yaw assist) |
+| Diagonal trot | Working (updated 88 mm / 28 mm lift gait; hardware trial pending) | Working (1.65 s cycle, 88 mm step, 28 mm lift, 74% duty overlap, 429 ms swing) |
+| Transverse gallop | Implemented in firmware (hardware trial pending) | Working (1.35 s cycle, 88 mm step, 25 mm lift, 72% duty, asymmetric beat mirrored for reverse) |
 | IMU body levelling (`level`) | Working (vertical roll/pitch levelling and ±15° yaw stabilisation) | 3D Euler-rate filter; host closed-loop check and tilted-floor test verified |
 | Stumble/fall recovery & tilt cut-off | Implemented in firmware (Belly sit-up, Outward/Inward knee recovery, `>55°` tilt hold; hardware trial pending) | Verified closed-loop in MuJoCo (`2.205 kg` w/ lid, `0.85 Nm` MG996R); requires 6 V rail |
 | Front-left paw wave | Working | Working |

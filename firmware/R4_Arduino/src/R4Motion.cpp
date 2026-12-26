@@ -6,7 +6,7 @@ namespace r4 {
 namespace {
 constexpr float Dt = TickMs / 1000.0f;
 constexpr float Pi = 3.14159265359f;
-constexpr float FootSpan = 0.18611f;
+constexpr float FootSpan = 0.200931f;
 
 struct Cycle {
   float period, duty;
@@ -16,20 +16,19 @@ struct Cycle {
   float swingMargin, liftPow;
 };
 
-// Tuned against realistic lidded R4 MuJoCo sim (2.35 kg, TPU socks, 100 kHz I2C, 49.82 Hz PCA,
-// 12 ms servo delay, 1.0 deg backlash, 8 A PSU droop, noisy 100 Hz MPU6050).
+// Tuned for wider stance (-29.5 / +43 deg) and real MG996R limits (<= ~270 deg/s, 5-6 V droop, weak FR margin).
 constexpr Cycle Crawl = {
-  2.20f, 0.792f, 4, {0.50f, 0.00f, 0.75f, 0.25f},
-  0.110f, 0.040f, -0.006f, 0.0f, 2.0f
+  2.50f, 0.792f, 4, {0.50f, 0.00f, 0.75f, 0.25f},
+  0.104f, 0.034f, -0.004f, 0.0f, 2.0f
 };
 constexpr Cycle Trot = {
-  1.25f, 0.78f, 2, {0.00f, 0.50f, 0.50f, 0.00f},
-  0.096f, 0.036f, 0.0f, 0.08f, 2.0f
+  1.65f, 0.74f, 2, {0.00f, 0.50f, 0.50f, 0.00f},
+  0.088f, 0.028f, 0.0f, 0.0f, 2.0f
 };
-// Transverse gallop with front-first forward order (mirrored to rear-first when reversing).
+// Transverse gallop with asymmetric front-first beat (mirrored to rear-first when reversing).
 constexpr Cycle Gallop = {
-  0.78f, 0.70f, 4, {0.00f, 0.16f, 0.42f, 0.58f},
-  0.094f, 0.030f, -0.004f, 0.06f, 1.3f
+  1.35f, 0.72f, 4, {0.00f, 0.36f, 0.50f, 0.86f},
+  0.088f, 0.025f, -0.002f, 0.0f, 2.0f
 };
 
 // Optimal McGhee-Frank trailing-to-leading crawl orders per cardinal direction (0=+X, 1=+Y, 2=-X, 3=-Y).
@@ -40,7 +39,7 @@ constexpr float CrawlOrders[4][LegCount] = {
   {0.25f, 0.00f, 0.75f, 0.50f},
 };
 constexpr float GallopTurnOffsets[LegCount] = {0.00f, 0.50f, 0.50f, 0.00f};
-constexpr float GallopReverseOffsets[LegCount] = {0.42f, 0.58f, 0.00f, 0.16f};
+constexpr float GallopReverseOffsets[LegCount] = {0.50f, 0.86f, 0.00f, 0.36f};
 
 const Cycle& cycle(Gait gait) {
   if (gait == Gait::Trot) return Trot;
@@ -297,7 +296,7 @@ float imuTiltDeg(ImuState imu) {
 
 Pose stand() {
   Pose p{};
-  for (int i = 0; i < JointCount; i += 3) { p.deg[i+1] = -27; p.deg[i+2] = 45; }
+  for (int i = 0; i < JointCount; i += 3) { p.deg[i+1] = -29.5f; p.deg[i+2] = 43.0f; }
   return p;
 }
 
@@ -315,7 +314,7 @@ Pose levelPose(float liftMeters, float yawRad) {
 Pose jumpPose(float kneeDegrees) {
   // Keep the standing foot radius while both equal-length links fold.
   constexpr float Rad = Pi/180;
-  const float radial = sinf(-27*Rad) + sinf(18*Rad);
+  const float radial = sinf(-29.5f * Rad) + sinf(13.5f * Rad);
   float pitch = asinf(radial/(2*cosf(kneeDegrees*Rad/2)))/Rad - kneeDegrees/2;
   Pose p{};
   for (int i = 0; i < JointCount; i += 3) {
@@ -735,7 +734,7 @@ bool Motion::tick(Command command, uint32_t now, ImuState imu) {
       }
       sequenceMs_ += TickMs;
       if (sequenceMs_ < 1000) {
-        target_ = jumpPose(45 + (JumpCrouch - 45) * smooth(sequenceMs_ / 700.f));
+        target_ = jumpPose(43.0f + (JumpCrouch - 43.0f) * smooth(sequenceMs_ / 700.f));
         break;
       }
       launchMs_ = now;
