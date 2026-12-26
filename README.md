@@ -15,10 +15,13 @@ A 3D-printed, 12-servo direct-drive quadruped robot (**R4**) with an upper carry
 | Capability | Physical robot | MuJoCo simulation |
 |---|---|---|
 | 12-joint calibration & NVS profile | All 12 joints commissioned and saved on ESP32 ([calibration readback](docs/r4_servo_calibration.json)) | Uses CAD joint frames and 6 V MG996R torque–speed model |
-| Four-beat crawl | Working | Working (0.321 m in 8 s trial) |
-| Diagonal trot | Working | Working (0.986 m in 8 s trial) |
-| IMU body levelling (`level`) | Working (vertical roll/pitch levelling and ±15° yaw stabilization) | Host closed-loop check; tilted-floor test added to `verify_r4.py` |
+| Four-beat crawl | Working (updated 110 mm / 40 mm step gait; hardware trial pending) | Working (2.20 s cycle, 110 mm step, 40 mm lift, direction-locked McGhee-Frank order, gyro yaw assist) |
+| Diagonal trot | Working (updated 96 mm / 36 mm lift gait; hardware trial pending) | Working (1.25 s cycle, 96 mm step, 36 mm commanded lift, 78% duty overlap) |
+| Transverse gallop | Implemented in firmware (hardware trial pending) | Working (0.78 s cycle, 94 mm step, 30 mm lift, mirrored forward/reverse, gyro yaw assist) |
+| IMU body levelling (`level`) | Working (vertical roll/pitch levelling and ±15° yaw stabilisation) | 3D Euler-rate filter; host closed-loop check and tilted-floor test verified |
+| Stumble/fall recovery & tilt cut-off | Implemented in firmware (Belly sit-up, Outward/Inward knee recovery, `>55°` tilt hold; hardware trial pending) | Verified closed-loop in MuJoCo (`2.205 kg` w/ lid, `0.85 Nm` MG996R); requires 6 V rail |
 | Front-left paw wave | Working | Working |
+| Dance routine (`R1`) | Implemented in firmware (hardware trial pending) | Working (14.08 s routine with safe tripod abort on L2 release) |
 | Standing jump | Implemented in firmware; attempted on hardware, not yet successful | Studied in simulation during development (study scripts not included here) |
 | Stair climb, descent & self-righting | Simulation only | Working ([simulation guide](simulation/README.md)) |
 | TPU foot socks | Printed in 95A TPU and fit well | — |
@@ -47,10 +50,13 @@ A 3D-printed, 12-servo direct-drive quadruped robot (**R4**) with an upper carry
 - **Hold L2**: deadman walk enable (both sticks must be centred before L2 is pressed).
 - **Left stick**: walk forward/backward, strafe left/right, or blend diagonally.
 - **Right stick (horizontal)**: turn on the spot or steer while walking.
-- **Tap Circle**: cycle between `crawl` (default), `trot` and `level` (IMU body levelling).
+- **Tap Circle**: cycle between `crawl` (default), `trot`, `gallop` and `level` (IMU body levelling).
 - **In `level` mode**: operates hands-free without holding L2; push **Left stick up/down** to adjust and hold the target chassis height.
-- **Tap X** (with L2 held): settle, brace on three feet, and wave the front-left paw twice.
+- **Tap X** (with L2 held): settle, brace on three feet and wave the front-left paw twice.
+- **Tap R1** (with L2 held): run the 14.08 s dance routine (double bounce, sway and hip-twist groove, braced front-left and front-right paw taps, play-bow with wag); releasing L2 mid-lift lowers the raised paw back to its braced tripod before standing.
+- **Tap Triangle** (with L2 held): run IMU-selected recovery (belly sit-up, outward knee-buckle or inward belly-unfold); release L2 to pause.
 - **Hold Square** (with L2 held): crouch and trigger one standing jump (release before push-off to cancel).
+- **Automatic `> 55°` tilt cut-off**: freezes servos calmly if tipped past `55°` for `0.35 s`; right the robot (`< 25°` for `0.5 s`), release L2, then hold L2 to return to stand.
 
 ## Building the firmware
 

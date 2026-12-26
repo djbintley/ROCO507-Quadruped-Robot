@@ -14,6 +14,7 @@ const char* const Legs[] = {"FL","FR","RL","RR"};
 const char* const Axes[] = {"YAW","PITCH","KNEE"};
 const char* gaitName(Gait gait) {
   if (gait == Gait::Trot) return "trot";
+  if (gait == Gait::Gallop) return "gallop";
   if (gait == Gait::Level) return "level";
   return "crawl";
 }
@@ -44,6 +45,7 @@ void show(int id, const Joint& j) {
 void help() {
   Serial.println("STATUS | SHOW | OFF | DRIVE | IMUZERO | EDIT | SELECT FL YAW 0 | JOG +/-1..5");
   Serial.println("MARK ZERO | MARK LOW <negative deg> | MARK HIGH <positive deg> | STORE | SAVE | CANCEL");
+  Serial.println("RECOVER [AUTO|BELLY|OUT|IN] [FL|FR|RL|RR]");
 }
 }  // namespace
 
@@ -58,7 +60,17 @@ void Robot::halt() {
 bool Robot::checkWorkspace() {
   jumpReady_ = false;
   levelReady_ = false;
+  recoveryReady_ = false;
+  gallopReady_ = false;
+  danceReady_ = false;
   if (!validProfile(profile_)) return false;
+  auto fitsSilent = [this](const Pose& pose) {
+    for (int i = 0; i < JointCount; ++i) {
+      float a = pose.deg[i];
+      if (!(a >= profile_.joints[i].lowDeg && a <= profile_.joints[i].highDeg)) return false;
+    }
+    return true;
+  };
   auto fits = [this](const Pose& pose) {
     for (int i = 0; i < JointCount; ++i) {
       float a = pose.deg[i];
@@ -71,19 +83,45 @@ bool Robot::checkWorkspace() {
   };
   // All wave waypoints land on 10 ms boundaries, including the return to stand.
   for (int ms = 0; ms <= waveDurationMs(); ms += 10) if (!fits(wave(ms*.001f))) return false;
-  auto fitsCycle = [&](Stick stick) {
+  auto fitsCycle = [&](Stick stick, Gait g, int dir, bool quiet) {
     for (int s = 0; s < 64; ++s) {
-      if (!fits(gaitPose(s/64.f,stick,Gait::Crawl)) || !fits(gaitPose(s/64.f,stick,Gait::Trot))) return false;
+      Pose p = gaitPose(s/64.f,stick,g,dir);
+      if (!(quiet ? fitsSilent(p) : fits(p))) return false;
     }
     return true;
   };
-  if (!fitsCycle({0,0,1}) || !fitsCycle({0,0,-1})) return false;
+  auto fitsCore = [&](Stick stick) {
+    for (int dir = 0; dir < 4; ++dir) {
+      if (!fitsCycle(stick,Gait::Crawl,dir,false)) return false;
+    }
+    return fitsCycle(stick,Gait::Trot,0,false);
+  };
+  if (!fitsCore({0,0,1}) || !fitsCore({0,0,-1})) return false;
   for (int d = 0; d < 32; ++d) {
     float angle = d*6.2831853f/32;
     float x = cosf(angle), y = sinf(angle);
-    if (!fitsCycle({x,y,0})) return false;
-    if (d%4 == 0 && (!fitsCycle({x,y,1}) || !fitsCycle({x,y,-1}))) return false;
+    if (!fitsCore({x,y,0})) return false;
+    if (d%4 == 0 && (!fitsCore({x,y,1}) || !fitsCore({x,y,-1}))) return false;
   }
+  gallopReady_ = true;
+  for (int dir : {0, 1, 2}) {
+    if (!fitsCycle({0,0,1},Gait::Gallop,dir,true) || !fitsCycle({0,0,-1},Gait::Gallop,dir,true))
+      gallopReady_ = false;
+  }
+  for (int d = 0; d < 32 && gallopReady_; ++d) {
+    float angle = d*6.2831853f/32;
+    float x = cosf(angle), y = sinf(angle);
+    int dir = x < 0.0f ? 2 : 0;
+    if (!fitsCycle({x,y,0},Gait::Gallop,dir,true)) gallopReady_ = false;
+    if (d%4 == 0 && (!fitsCycle({x,y,1},Gait::Gallop,dir,true) || !fitsCycle({x,y,-1},Gait::Gallop,dir,true)))
+      gallopReady_ = false;
+  }
+  if (!gallopReady_) Serial.println("Gallop unavailable: the saved profile does not cover its full stride.");
+  danceReady_ = true;
+  for (int ms = 0; ms <= danceDurationMs() && danceReady_; ms += 20) {
+    if (!fitsSilent(dance(ms*.001f))) danceReady_ = false;
+  }
+  if (!danceReady_) Serial.println("Dance unavailable: the saved profile does not cover all dance poses.");
   // Jump pitch and knee move monotonically between these two calibrated poses.
   uint16_t ticks[16];
   jumpReady_ = makeFrame(profile_,jumpPose(JumpCrouch),ticks) && makeFrame(profile_,jumpPose(JumpExtension),ticks);
@@ -93,6 +131,22 @@ bool Robot::checkWorkspace() {
                 makeFrame(profile_,levelPose(LevelLiftMax,-LevelMaxYawRad),ticks) &&
                 makeFrame(profile_,levelPose(LevelLiftMax,LevelMaxYawRad),ticks);
   if (!levelReady_) Serial.println("Level unavailable: the saved profile does not cover its full height stroke.");
+  recoveryReady_ = true;
+  const Pose st = stand();
+  for (RecoveryKind kind : {RecoveryKind::Belly, RecoveryKind::Outward, RecoveryKind::Inward}) {
+    int corners = kind == RecoveryKind::Belly ? 1 : LegCount;
+    int durMs = recoveryDurationMs(kind);
+    for (int c = 0; c < corners && recoveryReady_; ++c) {
+      for (int ms = 0; ms <= durMs; ms += 50) {
+        if (!makeFrame(profile_, recoveryPose(kind, c, st, ms * 0.001f), ticks)) {
+          recoveryReady_ = false;
+          break;
+        }
+      }
+    }
+  }
+  if (!recoveryReady_) Serial.println("Recovery unavailable: the saved profile does not cover all recovery poses.");
+  motion_.setCapabilities(levelReady_, gallopReady_, danceReady_);
   return true;
 }
 void Robot::begin() {
@@ -124,10 +178,11 @@ void Robot::command(char* text) {
     const ImuState& imu = imu_.state();
     const char* imuStatus = !imu.ready ? "off" : (imu.valid ? "ok" : "stale");
     constexpr float RadToDeg = 180.0f / 3.14159265359f;
-    Serial.printf("PCA=%s profile=%s drive=%d edit=%d fresh=%d L2=%d X=%d Circle=%d Square=%d forward=%.2f left=%.2f turn=%.2f stage=%d gait=%s selected=%s jump=%s imu=%s roll=%.1f pitch=%.1f level=%s height=%.0f\n",
-      busReady_?"ok":"fault",usable_?"ready":"inhibited",drive_,edit_,pad_.fresh(millis()),pad_.l2(),pad_.cross(),pad_.circle(),pad_.square(),
+    Serial.printf("PCA=%s profile=%s drive=%d edit=%d fresh=%d L2=%d X=%d Circle=%d Square=%d Triangle=%d R1=%d forward=%.2f left=%.2f turn=%.2f stage=%d gait=%s selected=%s jump=%s gallop=%s dance=%s imu=%s roll=%.1f pitch=%.1f level=%s recovery=%s height=%.0f\n",
+      busReady_?"ok":"fault",usable_?"ready":"inhibited",drive_,edit_,pad_.fresh(millis()),pad_.l2(),pad_.cross(),pad_.circle(),pad_.square(),pad_.triangle(),pad_.r1(),
       s.forward,s.left,s.turn,int(motion_.stage()),gaitName(motion_.gait()),gaitName(motion_.selected()),jumpReady_?"ready":"inhibited",
-      imuStatus,imu.rollRad*RadToDeg,imu.pitchRad*RadToDeg,(levelReady_ && imu.ready)?"ready":"inhibited",motion_.effectiveHeightMm());
+      gallopReady_?"ready":"inhibited",danceReady_?"ready":"inhibited",
+      imuStatus,imu.rollRad*RadToDeg,imu.pitchRad*RadToDeg,(levelReady_ && imu.ready)?"ready":"inhibited",recoveryReady_?"ready":"inhibited",motion_.effectiveHeightMm());
     return;
   }
   if (is("SHOW",1)) {
@@ -143,13 +198,41 @@ void Robot::command(char* text) {
   if (!busReady_) { Serial.println("PCA fault. Check bus and reset."); return; }
   if (is("DRIVE",1)) {
     if (edit_ || !usable_) { Serial.println("Finish calibration before DRIVE."); return; }
-    if (!drive_) { motion_ = Motion{}; pad_.reset(); drive_ = true; }
+    if (!drive_) {
+      motion_ = Motion{};
+      motion_.setCapabilities(levelReady_, gallopReady_, danceReady_);
+      pad_.reset();
+      drive_ = true;
+    }
     Serial.println("Drive enabled. Support at CAD zero before first L2.");
     return;
   }
   if (is("IMUZERO",1)) {
-    if (edit_ || !imu_.ready()) { Serial.println("IMU not ready (or editing)."); return; }
-    Serial.println(imu_.calibrateBias() ? "IMU gyro bias calibrated." : "IMU calibration failed; keep robot still.");
+    Stage st = motion_.stage();
+    bool stationary = st == Stage::Off || st == Stage::Standing || st == Stage::Levelling || st == Stage::TiltCutoff;
+    if (edit_ || !imu_.ready() || !stationary) { Serial.println("IMU not ready, editing, or robot moving."); return; }
+    bool ok = imu_.calibrateBias();
+    uint32_t now = millis();
+    if (ok) imu_.poll(now, true);
+    lastTick_ = now;
+    midImuPolled_ = false;
+    Serial.println(ok ? "IMU gyro bias calibrated." : "IMU calibration failed; keep robot still.");
+    return;
+  }
+  if (n >= 1 && n <= 3 && !strcasecmp(args[0],"RECOVER")) {
+    if (edit_ || !drive_ || !recoveryReady_) { Serial.println("Recovery unavailable (check DRIVE and profile)."); return; }
+    RecoveryKind kind = RecoveryKind::Auto;
+    int leg = 0;
+    if (n >= 2) {
+      if (!strcasecmp(args[1],"AUTO") && n == 2) kind = RecoveryKind::Auto;
+      else if (!strcasecmp(args[1],"BELLY") && n == 2) kind = RecoveryKind::Belly;
+      else if (!strcasecmp(args[1],"OUT") && n == 3) { kind = RecoveryKind::Outward; leg = named(args[2],Legs,4); }
+      else if (!strcasecmp(args[1],"IN") && n == 3) { kind = RecoveryKind::Inward; leg = named(args[2],Legs,4); }
+      else { help(); return; }
+      if (leg < 0) { help(); return; }
+    }
+    motion_.queueRecovery(kind, leg);
+    Serial.println("Recovery queued. Hold L2 to execute.");
     return;
   }
   if (is("EDIT",1)) {
@@ -226,7 +309,7 @@ void Robot::update() {
   }
   if (connectionChanged) { pad_.reset(); connectionChanged = false; }
   if (updated && active && active->isConnected() && active->hasData() && active->isGamepad())
-    pad_.report(now,active->axisX(),active->axisY(),active->axisRX(),active->l2(),active->a(),active->b(),active->x());
+    pad_.report(now,active->axisX(),active->axisY(),active->axisRX(),active->l2(),active->a(),active->b(),active->x(),active->y(),active->r1());
   serial();
   uint32_t sinceTick = now - lastTick_;
   if (busReady_ && !edit_ && imu_.ready() && !midImuPolled_ &&
@@ -235,13 +318,19 @@ void Robot::update() {
     midImuPolled_ = true;
   }
   if (sinceTick < static_cast<uint32_t>(TickMs)) return;
-  lastTick_ = now;
+  lastTick_ += static_cast<uint32_t>(TickMs);
+  if (now - lastTick_ > 100u) lastTick_ = now;
   midImuPolled_ = false;
   if (busReady_ && !edit_ && imu_.ready()) imu_.poll(now, true);
   Command cmd = pad_.take(now);
   if (!jumpReady_) cmd.jumpPressed = false;
+  if (!danceReady_) cmd.dance = false;
+  if (!recoveryReady_) {
+    cmd.recover = false;
+    motion_.queueRecovery(RecoveryKind::None);
+  }
   ImuState imu = imu_.state();
-  if (!levelReady_) imu.ready = false;
+  motion_.setCapabilities(levelReady_, gallopReady_, danceReady_);
   if (!drive_ || !motion_.tick(cmd,now,imu)) return;
   uint16_t ticks[16];
   if (!makeFrame(profile_,motion_.target(),ticks)) {

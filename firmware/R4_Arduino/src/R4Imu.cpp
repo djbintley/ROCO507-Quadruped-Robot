@@ -192,10 +192,17 @@ bool Imu::poll(uint32_t now, bool force) {
     const float dt = elapsedMs / 1000.0f;
     const float alpha = TauSeconds / (TauSeconds + dt);
     const float accelWeight = (1.0f - alpha) * trust;
-    const float rollPred = wrapPi(roll_ + rollRate * dt);
+    // 3D Euler kinematic projection from body angular rates into roll/pitch rates.
+    const float maxTanPitch = 80.0f * DegToRad;
+    const float clampedPitch = fmaxf(-maxTanPitch, fminf(maxTanPitch, pitch_));
+    const float sinR = sinf(roll_), cosR = cosf(roll_);
+    const float rollDot = rollRate + (pitchRate * sinR + yawRate * cosR) * tanf(clampedPitch);
+    const float pitchDot = pitchRate * cosR - yawRate * sinR;
+    const float rollPred = wrapPi(roll_ + rollDot * dt);
     roll_ = wrapPi(rollPred + accelWeight * wrapPi(accelRoll - rollPred));
-    const float pitchPred = pitch_ + pitchRate * dt;
-    pitch_ = pitchPred + accelWeight * (accelPitch - pitchPred);
+    const float pitchPred = pitch_ + pitchDot * dt;
+    const float maxPitch = Pi * 0.495f;
+    pitch_ = fmaxf(-maxPitch, fminf(maxPitch, pitchPred + accelWeight * (accelPitch - pitchPred)));
   }
   lastFilterMs_ = now;
   lastValidMs_ = now;

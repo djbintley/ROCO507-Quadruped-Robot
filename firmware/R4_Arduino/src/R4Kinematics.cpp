@@ -5,18 +5,22 @@ namespace r4 {
 // Solve in the yaw-axis frame. +X is forward, +Y is left. The normal stance
 // uses the positive-knee branch of the two equal-length links.
 void legTarget(Pose& pose, int leg, float forward, float left, float lift) {
-  constexpr float Rad = 3.14159265359f/180;
-  constexpr float Link = .130f, Offset = .065f, Drop = .042f;
-  const float radius = Offset - Link*(sinf(-27*Rad) + sinf(18*Rad));
-  const float standZ = -Drop - Link*(cosf(-27*Rad) + cosf(18*Rad));
-  float x = radius*MountX[leg] + forward, y = radius*MountY[leg] + left;
-  float reach = hypotf(x,y) - Offset, down = -(standZ + lift) - Drop;
-  float cosine = (reach*reach + down*down)/(2*Link*Link) - 1;
-  float knee = acosf(fmaxf(-1, fminf(1, cosine)));
-  float yaw = atan2f(MountX[leg]*y - MountY[leg]*x, MountX[leg]*x + MountY[leg]*y);
+  constexpr float Rad = 3.14159265359f/180.0f;
+  constexpr float Link = 0.130f, Offset = 0.065f, Drop = 0.042f;
+  // Precomputed from standing pose (-27 deg hip pitch, +45 deg knee -> +18 deg shin).
+  constexpr float StandRadius = 0.083846556f;
+  constexpr float StandZ = -0.281468195f;
+  float x = StandRadius*MountX[leg] + forward, y = StandRadius*MountY[leg] + left;
+  float xyNorm = hypotf(x, y);
+  float reach = xyNorm - Offset, down = -(StandZ + lift) - Drop;
+  float cosine = (reach*reach + down*down)/(2*Link*Link) - 1.0f;
+  float knee = acosf(fmaxf(-1.0f, fminf(1.0f, cosine)));
+  float yaw = xyNorm > 1e-4f
+      ? atan2f(MountX[leg]*y - MountY[leg]*x, MountX[leg]*x + MountY[leg]*y)
+      : 0.0f;
   float* joint = &pose.deg[3*leg];
   joint[0] = yaw/Rad;
-  joint[1] = (atan2f(-reach,down) - knee/2)/Rad;
+  joint[1] = (atan2f(-reach, down) - knee/2.0f)/Rad;
   joint[2] = knee/Rad;
 }
 }

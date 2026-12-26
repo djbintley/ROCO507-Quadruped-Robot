@@ -17,7 +17,8 @@ class Robot {
   Joint selected_;
   int joint_ = -1, ticks_ = CentreTicks;
   bool busReady_ = false, drive_ = false, edit_ = false, usable_ = false;
-  bool jumpReady_ = false, levelReady_ = false, midImuPolled_ = false;
+  bool jumpReady_ = false, levelReady_ = false, recoveryReady_ = false, gallopReady_ = false, danceReady_ = false;
+  bool midImuPolled_ = false;
   uint32_t lastTick_ = 0;
   char line_[80]{};
   unsigned length_ = 0;
